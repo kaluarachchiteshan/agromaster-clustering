@@ -1,0 +1,19 @@
+# Data (never commit — GitHub limit is 100 MB per file)
+data/*
+!data/README.md
+*.parquet
+*.zip
+*.csv.gz
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
