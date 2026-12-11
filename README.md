@@ -44,13 +44,16 @@ Google Drive (`MyDrive/AgroMaster/data/`).
 
 `04a`–`04e` cluster **weekly regime features**; `04f` clusters **commodity
 seasonal price curves**. All models use the same features, scaler, `K`,
-random seed and subsample from `src/config.py`, and are compared in `05`.
+random seed and subsample, and are compared in `05`.
+
+All code lives inside the notebooks, and every notebook is committed **with its
+outputs**, so each step shows its code, its result and the reason for the
+decision taken.
 
 ## Repository layout
 
 ```
 notebooks/   01–07 Colab notebooks, one per phase / algorithm family
-src/         shared code: config, data loading, features, evaluation, advisory
 data/        local data only (git-ignored)
 outputs/     figures/ and tables/ for the report
 reports/     proposal, final report, presentation
@@ -65,9 +68,9 @@ reports/     proposal, final report, presentation
 ## Running in Google Colab
 
 Click the **Open in Colab** badge at the top of any notebook, or use
-*File → Open notebook → GitHub* in Colab. The first cell mounts Drive and
-clones this repo (branch `develop`) so `src/` can be imported. To save work
-back, use *File → Save a copy in GitHub* and pick the right branch.
+*File → Open notebook → GitHub* in Colab. Processed data is passed between
+notebooks through Google Drive (`MyDrive/AgroMaster/data/`). To save work back,
+use *File → Save a copy in GitHub* and pick the right branch.
 
 ## Branches
 
@@ -75,5 +78,5 @@ back, use *File → Save a copy in GitHub* and pick the right branch.
 - `develop` — day-to-day work
 - `feature/<notebook>` — one branch per notebook, merged into `develop` when done
 
-Commit messages: `feat:`, `fix:`, `docs:`, `refactor:`. Clear notebook outputs
-before committing.
+Commit messages: `feat:`, `fix:`, `docs:`, `refactor:`. Keep notebook outputs
+when committing — they are the evidence for every decision.
