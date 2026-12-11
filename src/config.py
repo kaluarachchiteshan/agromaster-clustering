@@ -14,12 +14,20 @@ RAW_COLUMNS = [
     "Arrival_Date", "Min_Price", "Max_Price", "Modal_Price",
 ]
 
-# TODO (notebook 01): replace with the final list chosen from the row counts.
-# Use the exact spelling that appears in the dataset.
-MY_CROPS = [
-    "Onion", "Tomato", "Potato", "Cabbage", "Cauliflower",
-    "Brinjal", "Green Chilli", "Wheat", "Banana",
-]
+# 24 crops chosen by the criteria in docs/crop_selection.md
+# (>=10 markets in >=95% of weeks 2002-2026, longest gap <=15 weeks,
+#  raw farm produce, one name per product, spread across crop groups).
+# Exact spelling as in the dataset.
+CROP_GROUPS = {
+    "Vegetables": ["Potato", "Onion", "Tomato", "Cauliflower", "Cabbage", "Brinjal",
+                   "Green Chilli", "Bhindi (Ladies Finger)", "Garlic", "Ginger (Green)"],
+    "Fruits":     ["Banana", "Apple", "Grapes"],
+    "Cereals":    ["Wheat", "Maize", "Jowar (Sorghum)", "Bajra (Pearl Millet/Cumbu)"],
+    "Pulses":     ["Bengal Gram (Gram)(Whole)", "Arhar (Tur/Red Gram)(Whole)",
+                   "Black Gram (Urd Beans)(Whole)", "Green Gram (Moong)(Whole)"],
+    "Oilseeds":   ["Groundnut", "Mustard", "Soyabean"],
+}
+MY_CROPS = [crop for crops in CROP_GROUPS.values() for crop in crops]
 
 # Feature engineering
 RESAMPLE_FREQ = "W"          # weekly
