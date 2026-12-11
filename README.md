@@ -64,9 +64,10 @@ reports/     proposal, final report, presentation
 
 ## Running in Google Colab
 
-Open a notebook from GitHub in Colab (*File → Open notebook → GitHub*). The
-first cell mounts Drive and clones this repo so `src/` can be imported. As the
-repo is private, add a GitHub token to Colab **Secrets** as `GITHUB_TOKEN`.
+Click the **Open in Colab** badge at the top of any notebook, or use
+*File → Open notebook → GitHub* in Colab. The first cell mounts Drive and
+clones this repo (branch `develop`) so `src/` can be imported. To save work
+back, use *File → Save a copy in GitHub* and pick the right branch.
 
 ## Branches
 
