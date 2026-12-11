@@ -15,7 +15,7 @@ RAW_COLUMNS = [
 ]
 
 # 24 crops chosen by the criteria in docs/crop_selection.md
-# (>=10 markets in >=95% of weeks 2002-2026, longest gap <=15 weeks,
+# (>=10 markets in >=95% of weeks 2002-2026, longest gap <=16 weeks,
 #  raw farm produce, one name per product, spread across crop groups).
 # Exact spelling as in the dataset.
 CROP_GROUPS = {

@@ -5,7 +5,7 @@
 | # | Criterion | Why |
 |---|---|---|
 | C1 | **Data sufficiency:** ≥ 10 markets reporting in ≥ 95 % of the 1,269 weeks (2002–2026) | rolling 26/52-week features and a national weekly median need a continuous, well-covered series |
-| C2 | **Continuity:** longest run of thin weeks ≤ 15 | a long gap breaks the rolling median and creates fake "crashes" |
+| C2 | **Continuity:** longest run of thin weeks ≤ 16 (about 4 months) | a long gap breaks the rolling median and creates fake "crashes" |
 | C3 | **Raw farm produce** — what a farmer sells at the mandi | processed goods (Rice, Gur, Sugar, Dal, Atta, oils) are priced by mills/traders, not by harvest supply |
 | C4 | **One name per product** | avoids double-counting (Banana vs Banana - Green, Ginger (Green) vs Ginger (Dry), Green Chilli vs Dry Chillies) |
 | C5 | **Diversity across crop groups**, incl. glut-prone perishables *and* stable MSP staples | lets clusters show that regimes differ by crop type (perishables crash, MSP crops are protected by a price floor) |
