@@ -67,10 +67,9 @@ reports/     proposal, final report, presentation
 
 ## Running in Google Colab
 
-Click the **Open in Colab** badge at the top of any notebook, or use
-*File → Open notebook → GitHub* in Colab. Processed data is passed between
-notebooks through Google Drive (`MyDrive/AgroMaster/data/`). To save work back,
-use *File → Save a copy in GitHub* and pick the right branch.
+Open any notebook in Colab with *File → Open notebook → GitHub*. Processed data
+is passed between notebooks through Google Drive (`MyDrive/AgroMaster/data/`).
+To save work back, use *File → Save a copy in GitHub* and pick the right branch.
 
 ## Branches
 
