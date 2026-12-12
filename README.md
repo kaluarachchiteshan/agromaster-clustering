@@ -9,11 +9,12 @@ Team: Ethipola K.J.R.R.W.M.R.E.M.W.P.T.B · Geeganage S.P · Nawodya T.H.Y · Ch
 Indian wholesale (mandi) prices have no "oversupply" label. This project uses
 **unsupervised clustering** to discover **market regimes** from price behaviour:
 
-| Regime | Meaning |
-|---|---|
-| 🟢 Normal | supply and demand balanced, price near its usual level |
-| 🔴 Oversupply (Glut) | price well below its rolling median, falling |
-| 🟡 Shortage | price well above its rolling median |
+| Regime | Meaning | Share of crop-weeks |
+|---|---|---|
+| 🔵 Oversupply (glut) | price far below its 26-week median, falling, many markets reporting | 10.8% |
+| 🟢 Softening | most markets a little cheaper than last week | 28.2% |
+| ⚪ Stable | price near its usual level, low volatility | 43.4% |
+| 🔴 Shortage (spike) | price far above its 26-week median and above the usual seasonal level | 17.6% |
 
 The regime labels are turned into farmer-facing advice: an oversupply-risk
 calendar, best market to sell, sell-or-hold guidance and low-risk crop choices.
@@ -42,9 +43,25 @@ Google Drive (`MyDrive/AgroMaster/data/`).
 | `04e` | Density-based | HDBSCAN |
 | `04f` | Time-series (centroid + DTW) | TimeSeries K-Means |
 
-`04a`–`04e` cluster **weekly regime features**; `04f` clusters **commodity
-seasonal price curves**. All models use the same features, scaler, `K`,
-random seed and subsample, and are compared in `05`.
+`04a`–`04e` cluster the **10 weekly regime features** of each crop-week; `04f`
+clusters the same features as **4-week sequences** with DTW. All models use the
+same features, scaler, `K = 4`, random seed and 10,000-week fit sample, and are
+compared in `05`.
+
+## Results
+
+- **Final model: K-Means, K = 4.** It had the best mean rank over silhouette,
+  Davies–Bouldin, Calinski–Harabasz, stability (ARI 0.83 ± 0.006) and speed. A
+  model trained on 2006–2019 only gives the same labels for 2020–2026 (ARI 0.84).
+- **Validation:** in 6 widely reported market events, 81.8% of weeks fall in the
+  expected regime (28.3% expected by chance).
+- **MSP hypothesis supported:** MSP crops are in glut 0.8% of weeks vs 16.8% for
+  other crops (chi-square p < 0.001).
+- **Farmer advice:** never store into a glut. Hold only storable crops during a
+  spike. Tested on 2020–2026: +3.3% when HOLD was advised vs +0.3% otherwise.
+
+Every decision and the notebook cell that is its evidence:
+[`reports/decision_log.md`](reports/decision_log.md).
 
 All code lives inside the notebooks, and every notebook is committed **with its
 outputs**, so each step shows its code, its result and the reason for the
