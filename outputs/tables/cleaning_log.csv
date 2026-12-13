@@ -1,0 +1,7 @@
+step,rows_left,removed,removed_%
+0. Loaded from notebook 01,50078038,0,0.0
+1. Drop exact duplicate rows,50076398,1640,0.003
+2. Drop rows with a missing value,50076359,39,0.0
+3. Min/Max <= 0 set to missing (rows kept),50076359,0,0.0
+"4. Drop Min > Max or Modal outside [Min, Max]",50059184,17175,0.034
+"5. Drop outliers (per-crop fence, Cell 5)",49759678,299506,0.598

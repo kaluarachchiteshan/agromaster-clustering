@@ -17,12 +17,13 @@ Indian wholesale (mandi) prices have no "oversupply" label. This project uses
 | 🔴 Shortage (spike) | price far above its 26-week median and above the usual seasonal level | 17.6% |
 
 The regime labels are turned into farmer-facing advice: an oversupply-risk
-calendar, best market to sell, sell-or-hold guidance and low-risk crop choices.
+calendar, a 4-week regime outlook, the best markets in the farmer's own state
+and sell-or-hold guidance.
 
 ## Dataset
 
 [Daily Market Prices of Commodity India (2001–2026) — AGMARKNET](https://www.kaggle.com/datasets/khandelwalmanas/daily-commodity-prices-india)
-· ~75M rows · 374 commodities · prices in INR per quintal · License: GODL-India.
+· 75,984,017 rows · 389 commodities · 35 crops used · prices in INR per quintal · License: GODL-India.
 
 Columns: `State, District, Market, Commodity, Variety, Grade, Arrival_Date,
 Min_Price, Max_Price, Modal_Price, Commodity_Code`. There is **no arrivals
@@ -67,13 +68,23 @@ All code lives inside the notebooks, and every notebook is committed **with its
 outputs**, so each step shows its code, its result and the reason for the
 decision taken.
 
+## Reports and outputs
+
+| File | Contents |
+|---|---|
+| [`reports/final_report/AgroMaster_2page_report.pdf`](reports/final_report/AgroMaster_2page_report.pdf) | 2-page report for the evaluation (A4) |
+| [`reports/presentation/AgroMaster_slides.pdf`](reports/presentation/AgroMaster_slides.pdf) | 3 slides: Data, Models, Insight |
+| [`reports/decision_log.md`](reports/decision_log.md) | every decision with the notebook cell that is its evidence |
+| [`outputs/figures/`](outputs/figures/) | all 29 plots from the notebooks |
+| [`outputs/tables/`](outputs/tables/) | crop list, cleaning log, model scores, regimes, transition matrix, risk calendar |
+
 ## Repository layout
 
 ```
-notebooks/   01–07 Colab notebooks, one per phase / algorithm family
-data/        local data only (git-ignored)
-outputs/     figures/ and tables/ for the report
-reports/     proposal, final report, presentation
+notebooks/   01–07 Colab notebooks (run in Colab, saved with outputs)
+data/        local data only (git-ignored); data/README.md lists every file
+outputs/     figures/ and tables/ from the Colab runs
+reports/     final report, presentation, decision log
 ```
 
 ## Workflow

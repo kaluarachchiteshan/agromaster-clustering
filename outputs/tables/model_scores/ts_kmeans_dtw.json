@@ -1,0 +1,21 @@
+{
+ "scores": {
+  "k_found": 4,
+  "noise_%": 0.0,
+  "silhouette": 0.20216647501553825,
+  "davies_bouldin": 2.0600379966681674,
+  "calinski_harabasz": 1594.5893750597081
+ },
+ "seconds": 144.598162651062,
+ "ari_mean": 0.6301741971399378,
+ "ari_std": 0.07759956252419518,
+ "silhouette_mean": 0.15633044035558985,
+ "davies_bouldin_mean": 2.0776314108086864,
+ "calinski_harabasz_mean": 1601.5532796240464,
+ "silhouette_std": 0.027828859868216416,
+ "davies_bouldin_std": 0.07565524161174574,
+ "calinski_harabasz_std": 43.89224273454754,
+ "seconds_mean": 145.23903965950012,
+ "seconds_std": 1.9229988087869647,
+ "k": 4
+}

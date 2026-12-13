@@ -1,0 +1,22 @@
+{
+ "features": [
+  "rel_med26",
+  "seasonal_dev",
+  "ret1",
+  "ret4",
+  "vol8",
+  "drawdown13",
+  "disp_rel",
+  "spread_rel",
+  "breadth_down",
+  "mkt_ratio"
+ ],
+ "seed": 42,
+ "n_fit": 10000,
+ "n_runs": 5,
+ "k_range": [
+  2,
+  9
+ ],
+ "k": 4
+}

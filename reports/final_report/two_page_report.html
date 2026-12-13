@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>AgroMaster - 2-page report</title>
+<style>
+@page{size:A4;margin:13mm 14mm 12mm}
+body{font-family:Calibri,'Segoe UI',Arial,sans-serif;font-size:9.6pt;line-height:1.28;color:#1b1b1b;margin:0}
+h1{font-size:14.5pt;margin:0 0 2pt;color:#1F3A2E;line-height:1.15}
+.meta{font-size:9pt;color:#444;margin:0 0 6pt;border-bottom:1.5pt solid #1F3A2E;padding-bottom:4pt}
+h2{font-size:10.8pt;color:#1F3A2E;margin:7pt 0 2.5pt;border-bottom:.5pt solid #bbb;padding-bottom:1pt}
+p{margin:0 0 3.5pt;text-align:justify}
+ul{margin:0 0 3.5pt 14pt;padding:0} li{margin:0 0 1.2pt}
+table{border-collapse:collapse;width:100%;font-size:8.6pt;margin:2pt 0 4pt}
+th,td{border:.5pt solid #9a9a9a;padding:1.4pt 4pt;text-align:left;vertical-align:top}
+th{background:#E6ECE8}
+tr.pick td{background:#FFF3DC;font-weight:bold}
+td.n,th.n{text-align:right}
+.fig{margin:3pt 0 2pt;text-align:center}
+.fig img{width:100%}
+.cap{font-size:8.3pt;color:#444;margin:0 0 4pt;text-align:left}
+.two{display:flex;gap:10pt}.two>div{flex:1}
+table{break-inside:avoid} code{font-family:Consolas,monospace;font-size:8.6pt}
+</style></head><body>
+
+<h1>ML-Driven Prediction of Crop Price and Oversupply Risk for Agricultural Markets</h1>
+<p class="meta"><b>EC5203 Machine Learning, Mini Project – Group 41 “AgroMaster”</b>, University of Ruhuna<br>
+Ethipola K.J.R.R.W.M.R.E.M.W.P.T.B · Geeganage S.P · Nawodya T.H.Y · Chamuditha K.D.T &nbsp;|&nbsp; Code: github.com/kaluarachchiteshan/agromaster-clustering</p>
+
+<h2>1. Problem and approach</h2>
+<p>Farmers lose most when they sell into a <b>glut</b>, a week when many markets are flooded and prices crash. No public dataset labels weeks as “oversupply” or “shortage”, and AGMARKNET records prices but no arrival quantities, so a supervised model has no target. We therefore use <b>unsupervised clustering</b>: each crop-week is described by how its price behaves, and weeks that behave alike form a <b>market regime</b>. The current regime, how regimes follow each other and their seasonal pattern give the forward-looking risk outlook and the farmer advice.</p>
+
+<h2>2. Data and preprocessing</h2>
+<p><b>Dataset:</b> Kaggle “Daily Market Prices of Commodity India (2001–2026), AGMARKNET”: 75,984,017 daily rows (State, Market, Commodity, Variety, date, Min/Max/Modal price in INR/quintal), 389 commodities, up to 5,407 markets a year.</p>
+<ul>
+<li><b>Crop selection (rules R1–R6):</b> ≥ 10 markets in ≥ 95% of weeks, no gap > 16 weeks, median ≥ 100 markets, food crops only, no processed or duplicate products → <b>35 crops</b> (5 cereals, 4 pulses, 4 oilseeds, 5 fruits, 17 vegetables) from 2003-01-06; 50,078,038 rows. 2,250 market names that gained “APMC” in 2025 were normalised (6,678 → 4,031 markets); renamed Paddy and Bhindi were merged.</li>
+<li><b>Cleaning</b> removed only 0.64%: 1,640 duplicates, 39 missing, 17,175 with Modal outside [Min, Max], and 299,506 outliers. Min/Max = 0 means “not recorded” (12.7% of 2003 rows), so it was set to missing and the row kept, instead of dropping old years unevenly.</li>
+<li><b>Outliers:</b> Tukey k = 3 per crop on log(price ÷ crop-month median), with the fence limited to 2×–10×. Plain k = 3 was too tight for MSP crops (Wheat 1.38×) and too loose for vegetables (Brinjal 16.5×).</li>
+<li><b>Aggregation:</b> median per market-crop-day, then per Monday week → 11,615,318 market-weeks (4,074 markets). The national price is the median over markets; weeks with &lt; 10 markets stay missing, never interpolated.</li>
+</ul>
+
+<h2>3. Feature engineering (10 features, leak-free)</h2>
+<p>All rolling statistics are shifted by one week, so week <i>t</i> never sees its own or later prices. Prices are used as log ratios to their own past, so the 9× price gap between crops and the 3–4× inflation do not form clusters.</p>
+<table>
+<tr><th>Feature</th><th>Meaning</th><th>Feature</th><th>Meaning</th></tr>
+<tr><td>rel_med26</td><td>Price vs its median of the previous 26 weeks</td><td>drawdown13</td><td>Fall from the highest price of the last 13 weeks</td></tr>
+<tr><td>seasonal_dev</td><td>Move beyond the usual level for that month (≥ 3 past years)</td><td>disp_rel</td><td>Price disagreement between markets vs the crop’s own past</td></tr>
+<tr><td>ret1, ret4</td><td>1- and 4-week log returns (momentum)</td><td>spread_rel</td><td>(Max − Min)/Modal within markets vs the crop’s own past</td></tr>
+<tr><td>vol8</td><td>Volatility of weekly returns over 8 weeks</td><td>breadth_down</td><td>Share of markets cheaper than in the previous week</td></tr>
+<tr><td colspan="2"></td><td>mkt_ratio</td><td>Markets reporting vs usual (supply proxy)</td></tr>
+</table>
+<p><b>Selection evidence:</b> rel_med52 was dropped (Spearman ρ = 0.80 with rel_med26). Raw dispersion and spread were 87% and 63% crop identity (η²), so they were made crop-relative (η² 0.014 and 0.019). Heavy tails (kurtosis up to 7.8) → clip at 0.5–99.5% and standardise, both fitted on the fit sample only. Result: <b>35,813 crop-weeks × 10 features</b>, July 2006 – April 2026.</p>
+
+<h2>4. Models and selection</h2>
+<p>Eight algorithms from six families were run under <b>one protocol</b>: same features and scaler, seed 42, the same 10,000-week fit sample, labels for other weeks by predict() or a 15-NN vote, and stability as the mean ARI over 5 refits on other samples. Hyperparameters were set by written rules (e.g. BIRCH threshold 1.25 and Spectral 80 neighbours: best silhouette with no cluster under 5%; GMM full covariance: lowest BIC).</p>
+<p><b>K = 4</b> for all models: the elbow flattens after 4 (inertia drops 21.9, 9.7, 5.1, then ≤ 3.5%); K = 4 is the largest stable K (K-Means ARI 0.83 ± 0.006, K = 5: 0.72 ± 0.12); and only K ≥ 4 separates glut from shortage. Silhouette alone prefers K = 2, which only splits “falling” weeks from the rest.</p>
+
+
+<table>
+<tr><th>Model (K = 4)</th><th>Family</th><th class="n">Silhouette ↑</th><th class="n">Davies–Bouldin ↓</th><th class="n">Calinski–H. ↑</th><th class="n">Stability ARI ↑</th><th class="n">Fit (s)</th><th class="n">Largest cluster</th></tr>
+<tr class="pick"><td>K-Means (selected)</td><td>Centroid</td><td class="n">0.134</td><td class="n">1.912</td><td class="n">1,931</td><td class="n">0.832</td><td class="n">0.06</td><td class="n">43%</td></tr>
+<tr><td>Bisecting K-Means</td><td>Centroid</td><td class="n">0.083</td><td class="n">1.986</td><td class="n">1,790</td><td class="n">0.812</td><td class="n">0.06</td><td class="n">34%</td></tr>
+<tr><td>Spectral</td><td>Graph</td><td class="n">0.081</td><td class="n">1.917</td><td class="n">1,761</td><td class="n">0.805</td><td class="n">36.3</td><td class="n">30%</td></tr>
+<tr><td>TimeSeries K-Means (DTW)</td><td>Time series</td><td class="n">0.175</td><td class="n">2.169</td><td class="n">1,481</td><td class="n">0.630</td><td class="n">87.6</td><td class="n">57%</td></tr>
+<tr><td>Agglomerative (Ward)</td><td>Hierarchical</td><td class="n">0.066</td><td class="n">2.049</td><td class="n">1,561</td><td class="n">0.312</td><td class="n">2.8</td><td class="n">49%</td></tr>
+<tr><td>Gaussian Mixture</td><td>Probabilistic</td><td class="n">−0.027</td><td class="n">3.424</td><td class="n">905</td><td class="n">0.770</td><td class="n">0.54</td><td class="n">28%</td></tr>
+<tr><td>BIRCH (excluded)</td><td>Hierarchical</td><td class="n">0.236</td><td class="n">1.923</td><td class="n">1,246</td><td class="n">0.218</td><td class="n">0.24</td><td class="n">79%</td></tr>
+<tr><td>HDBSCAN (excluded)</td><td>Density</td><td class="n">0.400</td><td class="n">0.735</td><td class="n">55</td><td class="n">0.195</td><td class="n">0.65</td><td class="n">97%</td></tr>
+</table>
+<p><b>Selection:</b> a model whose largest cluster holds &gt; 70% of weeks cannot separate market states, so BIRCH and HDBSCAN were excluded (their high silhouette comes from tiny side clusters). Ranked on the five criteria, <b>K-Means had the best mean rank (1.2)</b>, ahead of Bisecting K-Means (2.4) and Spectral (3.4). Trained on 2006–2019 only, K-Means labels 2020–2026 the same way (<b>out-of-time ARI 0.84</b>).</p>
+
+<h2>5. Results: four market regimes</h2>
+<div class="two"><div>
+<table>
+<tr><th>Regime</th><th class="n">Weeks</th><th class="n">Price vs 26-wk median</th><th class="n">Spell (wk)</th></tr>
+<tr><td>Oversupply (glut)</td><td class="n">10.8%</td><td class="n">−38%</td><td class="n">6.1</td></tr>
+<tr><td>Softening</td><td class="n">28.2%</td><td class="n">−2%</td><td class="n">2.5</td></tr>
+<tr><td>Stable</td><td class="n">43.4%</td><td class="n">+3%</td><td class="n">4.1</td></tr>
+<tr><td>Shortage (spike)</td><td class="n">17.6%</td><td class="n">+37%</td><td class="n">3.7</td></tr>
+</table>
+<p style="font-size:8.6pt">Named by fixed rules on cluster medians, not by eye. In a glut 22% more markets than usual report the crop.</p>
+</div><div>
+<ul>
+<li><b>Event validation:</b> in six widely reported events fixed in advance (onion crises 2013, 2015, 2019; tomato spike 2023; tomato gluts 2016 and 2017–18), <b>81.8%</b> of weeks fell in the expected regime vs <b>28.3%</b> by chance.</li>
+<li><b>MSP hypothesis:</b> MSP crops spend <b>0.8%</b> of weeks in glut vs <b>16.8%</b> for other crops, and 2.9% vs 26.2% in spikes (χ² = 2,209 and 3,142, p &lt; 0.001).</li>
+</ul>
+</div></div>
+<div class="fig"><img src="fig_regime_timeline.png" alt="Weekly national price of Onion and Wheat 2006-2026 with the regime of each week as a coloured band"></div>
+<p class="cap"><b>Figure 1.</b> National weekly price (log scale) with each week’s regime. Onion (no MSP) cycles between spikes (red) and gluts (blue); Wheat (MSP) stays Stable or Softening.</p>
+
+<h2>6. Farmer advisory</h2>
+<p><code>farmer_report(crop, state, date)</code> gives the current regime, a 4-week regime outlook (transition counts smoothed to the crop group), the glut risk for the next 3 months from a seasonal calendar (e.g. Tomato February 72%, Onion May 46%), and the best markets in the farmer’s own state. <b>Sell/hold rule</b> (learned 2006–2019): after a glut storable crops fell a further 4.1% in 4 weeks, so never store into a glut; HOLD only storable crops in a spike. <b>Tested on 2020–2026:</b> +3.3% mean gain when HOLD was advised (prices rose in 59%) vs +0.3% otherwise.</p>
+
+<h2>7. Strengths, limitations and conclusion</h2>
+<p><b>Strengths:</b> leak-free features; one fair protocol for 8 algorithms; stable (ARI 0.83) and out-of-time consistent regimes; validated against real events; every decision recorded with its evidence (decision log). <b>Limitations:</b> regimes form a continuum (HDBSCAN found no dense groups), so silhouette is low (0.13); 56% of glut weeks come within 13 weeks after a spike, so part of “glut” is a correction; no quantity data (market count is only a proxy); the MSP result is an association. <b>Conclusion:</b> K-Means with K = 4 finds interpretable, stable market regimes that match market history and turn into concrete, tested advice for farmers.</p>
+</body></html>
