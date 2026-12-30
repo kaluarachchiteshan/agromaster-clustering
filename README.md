@@ -46,20 +46,38 @@ Google Drive (`MyDrive/AgroMaster/data/`).
 
 `04a`–`04e` cluster the **10 weekly regime features** of each crop-week; `04f`
 clusters the same features as **4-week sequences** with DTW. All models use the
-same features, scaler, `K = 4`, random seed and 10,000-week fit sample, and are
-compared in `05`.
+same features, scaler, random seed and 10,000-week fit sample, use `K = 4`
+(HDBSCAN finds its own number of clusters), and are compared in `05`.
 
 ## Results
 
 - **Final model: K-Means, K = 4.** It had the best mean rank over silhouette,
   Davies–Bouldin, Calinski–Harabasz, stability (ARI 0.83 ± 0.006) and speed. A
-  model trained on 2006–2019 only gives the same labels for 2020–2026 (ARI 0.84).
+  model trained on 2006–2019 only gives largely the same labels for 2020–2026 (ARI 0.84).
 - **Validation:** in 6 widely reported market events, 81.8% of weeks fall in the
-  expected regime (28.3% expected by chance).
+  expected regime (28.3% expected by chance). This is a check, not an accuracy.
 - **MSP hypothesis supported:** MSP crops are in glut 0.8% of weeks vs 16.8% for
-  other crops (chi-square p < 0.001).
+  other crops (chi-square p < 0.001). This is a link, not a proven cause.
 - **Farmer advice:** never store into a glut. Hold only storable crops during a
-  spike. Tested on 2020–2026: +3.3% when HOLD was advised vs +0.3% otherwise.
+  spike. Tested on 2020–2026: prices rose 3.3% on average in the 4 weeks after
+  HOLD advice (before storage costs) vs +0.3% for storable crops in other weeks.
+
+| Model (K = 4) | Silhouette ↑ | Davies–Bouldin ↓ | Calinski–Harabasz ↑ | Stability ARI ↑ | Fit (s) ↓ | Largest cluster | Mean rank |
+|---|---|---|---|---|---|---|---|
+| **K-Means** | 0.134 | 1.912 | 1,931 | 0.832 | 0.20 | 43% | **1.2** |
+| Bisecting K-Means | 0.083 | 1.986 | 1,790 | 0.812 | 0.26 | 34% | 2.4 |
+| Spectral | 0.081 | 1.917 | 1,761 | 0.805 | 74.26 | 30% | 3.4 |
+| TimeSeries K-Means | 0.175 | 2.169 | 1,481 | 0.630 | 145.24 | 57% | 4.4 |
+| Agglomerative (Ward) | 0.066 | 2.049 | 1,561 | 0.312 | 5.96 | 49% | 4.6 |
+| Gaussian Mixture | −0.027 | 3.424 | 905 | 0.770 | 2.19 | 28% | 5.0 |
+| BIRCH | 0.236 | 1.923 | 1,246 | 0.218 | 0.64 | 79% | excluded |
+| HDBSCAN | 0.400 | 0.735 | 55 | 0.195 | 1.14 | 97% | excluded |
+
+BIRCH and HDBSCAN are excluded because one cluster holds more than 70% of the weeks.
+
+**Limitations:** the data has no quantities, so oversupply is inferred from
+prices; regimes blend into each other (silhouette 0.134); 56% of glut weeks come
+within 13 weeks after a spike; national prices can hide local changes.
 
 Every decision and the notebook cell that is its evidence:
 [`reports/decision_log.md`](reports/decision_log.md).
@@ -72,8 +90,10 @@ decision taken.
 
 | File | Contents |
 |---|---|
-| [`reports/final_report/AgroMaster_2page_report.pdf`](reports/final_report/AgroMaster_2page_report.pdf) | 2-page report for the evaluation (A4) |
-| [`reports/presentation/AgroMaster_slides.pdf`](reports/presentation/AgroMaster_slides.pdf) | 3 slides: Data, Models, Insight |
+| [`reports/final_report/AgroMaster_2page_report.pdf`](reports/final_report/AgroMaster_2page_report.pdf) | 2-page report with cover (A4) |
+| [`reports/final_report/AgroMaster_project_report.pdf`](reports/final_report/AgroMaster_project_report.pdf) | full project report: method, experiments, results, references |
+| [`reports/presentation/AgroMaster_presentation.pptx`](reports/presentation/AgroMaster_presentation.pptx) | 20-slide presentation with speaker notes |
+| [`reports/presentation/AgroMaster_slides.pdf`](reports/presentation/AgroMaster_slides.pdf) | 3-slide summary: Data, Models, Insight |
 | [`reports/decision_log.md`](reports/decision_log.md) | every decision with the notebook cell that is its evidence |
 | [`outputs/figures/`](outputs/figures/) | all 29 plots from the notebooks |
 | [`outputs/tables/`](outputs/tables/) | crop list, cleaning log, model scores, regimes, transition matrix, risk calendar |
@@ -84,7 +104,7 @@ decision taken.
 notebooks/   01–07 Colab notebooks (run in Colab, saved with outputs)
 data/        local data only (git-ignored); data/README.md lists every file
 outputs/     figures/ and tables/ from the Colab runs
-reports/     final report, presentation, decision log
+reports/     final reports, presentation, decision log
 ```
 
 ## Workflow
@@ -97,11 +117,10 @@ reports/     final report, presentation, decision log
 
 Open any notebook in Colab with *File → Open notebook → GitHub*. Processed data
 is passed between notebooks through Google Drive (`MyDrive/AgroMaster/data/`).
-To save work back, use *File → Save a copy in GitHub* and pick the right branch.
 
 ## Branches
 
-- `main` — submitted versions only, tagged `v0.1-proposal`, `v0.5-models`, `v1.0-final`
+- `main` — submitted versions, tagged `v1.0-final` and `v1.1-final` (latest)
 - `develop` — day-to-day work
 - `feature/<notebook>` — one branch per notebook, merged into `develop` when done
 

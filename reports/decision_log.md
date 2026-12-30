@@ -42,7 +42,7 @@ Local rebuild check: every count matched Colab exactly (50,078,038 rows; 299,506
 
 | Decision | Evidence | Why |
 |---|---|---|
-| K = 4 for every model | 04a Cells 4–7: elbow flattens after 4; K-Means ARI 0.83 ± 0.006 at K = 4 vs 0.72 ± 0.12 at K = 5; K = 2/3 cannot separate shortage from glut | Largest stable K that is still useful to a farmer. Silhouette prefers K = 2 but only splits "falling vs not" |
+| K = 4 for every model that needs K (HDBSCAN finds its own) | 04a Cells 4–7: elbow flattens after 4; K-Means ARI 0.83 ± 0.006 at K = 4 vs 0.72 ± 0.12 at K = 5; K = 3 separates shortage from glut but leaves 62% of weeks in one neutral cluster, which K = 4 splits into Softening and Stable | Largest stable K that is still useful to a farmer. Silhouette prefers K = 2 but only splits "falling vs not" |
 | BIRCH threshold 1.25 | 04b Cell 4: best silhouette with no cluster < 5% | Rule, not by eye |
 | GMM full covariance | 04c Cell 3: lowest BIC for every K | Best penalised fit |
 | Spectral n_neighbors 80 | 04d Cell 3: best silhouette with no cluster < 5% | Rule |
@@ -53,7 +53,7 @@ Local rebuild check: every count matched Colab exactly (50,078,038 rows; 299,506
 | Decision | Evidence | Why |
 |---|---|---|
 | Exclude BIRCH and HDBSCAN from selection | 05 Cell 4: biggest cluster 79% and 97% of weeks | One label for most weeks cannot describe market states |
-| Choose K-Means | 05 Cell 8: mean rank 1.2 (best DB, CH, stability, speed; 2nd silhouette); Cell 7: trained on 2006–19 gives the same labels for 2020–26 (ARI 0.84) | Best on most criteria, stable over time, has predict() |
+| Choose K-Means | 05 Cell 8: mean rank 1.2 (best DB, CH, stability, speed; 2nd silhouette); Cell 7: trained on 2006–19 gives largely the same labels for 2020–26 (ARI 0.84) | Best on most criteria, stable over time, has predict() |
 
 ## 06 · Interpretation
 
@@ -69,5 +69,5 @@ Local rebuild check: every count matched Colab exactly (50,078,038 rows; 299,506
 | Rule | Evidence |
 |---|---|
 | Never store into a glut | 07 Cell 2: storable crops fell a further 4.1% (median) in the 4 weeks after a glut |
-| HOLD only storable crops during a spike, else SELL in the best market of the farmer's state | 07 Cell 6: rule learned on 2006–19, tested on 2020–26: +3.3% when HOLD advised vs +0.3% otherwise |
+| HOLD only storable crops during a spike, else SELL in the best market of the farmer's state | 07 Cell 6: rule learned on 2006–19, tested on 2020–26: +3.3% (mean, before storage costs) when HOLD advised vs +0.3% for storable crops in other weeks |
 | Best markets searched within the farmer's state | 07 Cell 5: other-state premiums of 100%+ would be eaten by transport |
